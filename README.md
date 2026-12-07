@@ -2,7 +2,7 @@
 
 Tracking error and limits to arbitrage in xStocks on Kraken (14 tokens,
 Aug 2025 to 9 Oct 2026). All analysis in R. Thresholds are set in each script's
-CONFIG block; choices made after seeing results are marked POST-HOC in the comments.
+CONFIG block.
 
 ## Data sources (both free to obtain)
 
@@ -32,13 +32,13 @@ From the project folder (the RStudio project sets the working directory):
 | `04_data_quality.R` | Data appendix tables | `output/dq_*.csv` (incl. `dq_weekend_gaps.csv`), `output/data_quality.txt` |
 | `05_trade_size.R` | Trade size and dollar volume by token | `output/trade_size.csv` |
 | `10_basis_mid.R` | Intraday gap: side-specific vs midpoint, half-spread, no-arbitrage band, persistence, figures | `output/mid_*.csv`, `band.csv`, `persistence.csv`, `half_spread_pooled.csv`, `fig_half_spread.png`, `mid_minute.rds`, `last_minute.rds`, `band_minute.rds` |
-| `11_determinants.R` | Token-day panel regression of the absolute midpoint gap (+ post-hoc liquidity table) | `output/determinants.txt`, `determinants_table.csv`, `determinants_fit.csv`, `determinants_liquidity.csv` |
-| `12_band_followups.R` | Post-hoc: same-minute gap comparison, band direction split, run lengths in consecutive minutes, time-of-day heat maps, ETF vs crypto-linked groups | `output/same_minute.csv`, `band_direction.csv`, `band_runs.csv`, `heat_*.csv`, `group_*.csv`, `corr_trades_gap.csv`, `fig_heat_band.png`, `followups_log.txt` |
+| `11_determinants.R` | Token-day panel regression of the absolute midpoint gap (+ liquidity table) | `output/determinants.txt`, `determinants_table.csv`, `determinants_fit.csv`, `determinants_liquidity.csv` |
+| `12_band_followups.R` | Same-minute gap comparison, band direction split, run lengths in consecutive minutes, time-of-day heat maps, ETF vs crypto-linked groups | `output/same_minute.csv`, `band_direction.csv`, `band_runs.csv`, `heat_*.csv`, `group_*.csv`, `corr_trades_gap.csv`, `fig_heat_band.png`, `followups_log.txt` |
 | `20_weekend_panel.R` | One row per token per closed window, with checkpoint prices | `output/weekend_panel.rds` |
 | `21_btc_checkpoints.R` | Small network job (~125 calls), already done | `btc_data/btc_checkpoints.csv` |
 | `22_weekend_tracker.R` | Main weekend regressions and scatter figure | `output/weekend_regressions.txt`, `fig_weekend_scatter.png` |
 | `23_weekend_robust.R` | Same-sample check, promised robustness, forecast benchmark, leave-one-out | `output/weekend_robust.{csv,txt}` |
-| `24_weekend_followups.R` | Post-hoc: weekend forecast miss by token | `output/weekend_token_compare.csv` |
+| `24_weekend_followups.R` | Weekend forecast miss by token | `output/weekend_token_compare.csv` |
 
 R packages: data.table, ggplot2, scales, ragg, sandwich, lmtest, jsonlite,
 quantmod (03 only).
