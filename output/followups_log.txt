@@ -1,0 +1,303 @@
+12_band_followups.R run 2026-12-06 17:03:58 (all POST-HOC, prereg_log.md 2026-11-24)
+
+== 1) Same minutes: trade-price vs midpoint gap ==
+Index: <period>
+    symbol        period minutes med_abs_trade med_abs_mid p95_abs_trade
+    <char>        <char>   <int>         <num>       <num>         <num>
+ 1:   AAPL           all    4843        0.0437      0.0239         0.474
+ 2:    SPY           all    5253        0.0452      0.0257         0.482
+ 3:    QQQ           all    1141        0.0393      0.0273         0.464
+ 4:  GOOGL           all    5018        0.0556      0.0319         0.484
+ 5:   NVDA           all   11346        0.0544      0.0374         0.481
+ 6:   TSLA           all    8798        0.0583      0.0416         0.452
+ 7:   AMZN           all    1004        0.0560      0.0420         0.751
+ 8:   META           all    1227        0.0649      0.0602         0.410
+ 9:   MSTR           all    5137        0.0848      0.0668         0.471
+10:   COIN           all    1536        0.0893      0.0683         0.564
+11:   INTC           all    2290        0.0896      0.0705         0.623
+12:   HOOD           all    2329        0.0932      0.0710         0.483
+13:   CRCL           all    5268        0.1130      0.1048         0.533
+14:   MRVL           all     680        0.1301      0.1372         1.316
+15:   AMZN       episode      99        0.4587      0.0330         0.583
+16:   AAPL       episode     630        0.4540      0.0336         0.583
+17:  GOOGL       episode     718        0.4543      0.0525         0.754
+18:   MRVL       episode       3        0.4227      0.0657         0.432
+19:    SPY       episode     955        0.4659      0.0768         0.574
+20:   TSLA       episode     997        0.3784      0.0790         0.606
+21:   HOOD       episode      96        0.2804      0.0842         0.647
+22:   INTC       episode     125        0.4492      0.0964         0.664
+23:   NVDA       episode    2378        0.3511      0.0972         0.614
+24:   COIN       episode      46        0.4926      0.1173         0.856
+25:    QQQ       episode      93        0.4640      0.1233         0.968
+26:   META       episode      33        0.3990      0.1664         0.666
+27:   MSTR       episode      76        0.5196      0.3633         1.860
+28:   CRCL       episode     112        0.4764      0.3662         0.831
+29:   AAPL excl. episode    4213        0.0384      0.0226         0.161
+30:    SPY excl. episode    4298        0.0362      0.0232         0.179
+31:    QQQ excl. episode    1048        0.0363      0.0257         0.179
+32:  GOOGL excl. episode    4300        0.0476      0.0301         0.223
+33:   NVDA excl. episode    8968        0.0426      0.0319         0.204
+34:   TSLA excl. episode    7801        0.0518      0.0389         0.258
+35:   AMZN excl. episode     905        0.0502      0.0435         0.917
+36:   META excl. episode    1194        0.0623      0.0599         0.325
+37:   MSTR excl. episode    5061        0.0836      0.0660         0.430
+38:   COIN excl. episode    1490        0.0856      0.0677         0.498
+39:   INTC excl. episode    2165        0.0847      0.0699         0.570
+40:   HOOD excl. episode    2233        0.0908      0.0708         0.431
+41:   CRCL excl. episode    5156        0.1105      0.1030         0.497
+42:   MRVL excl. episode     677        0.1298      0.1374         1.318
+    symbol        period minutes med_abs_trade med_abs_mid p95_abs_trade
+    <char>        <char>   <int>         <num>       <num>         <num>
+    p95_abs_mid share_trade_gt_0.5 share_mid_gt_0.5
+          <num>              <num>            <num>
+ 1:       0.176            0.02767          0.00578
+ 2:       0.239            0.02265          0.00742
+ 3:       0.259            0.02366          0.01578
+ 4:       0.249            0.03806          0.01275
+ 5:       0.228            0.03825          0.00670
+ 6:       0.248            0.02785          0.00909
+ 7:       0.454            0.08367          0.04681
+ 8:       0.337            0.03015          0.02852
+ 9:       0.408            0.04555          0.03757
+10:       0.402            0.06250          0.03776
+11:       0.475            0.07686          0.04891
+12:       0.383            0.04551          0.03091
+13:       0.503            0.05733          0.05068
+14:       0.962            0.11765          0.16765
+15:       0.510            0.24242          0.06061
+16:       0.282            0.19048          0.02381
+17:       0.551            0.22841          0.06407
+18:       0.415            0.00000          0.00000
+19:       0.404            0.10995          0.02827
+20:       0.472            0.18957          0.03711
+21:       0.590            0.29167          0.09375
+22:       0.555            0.36800          0.06400
+23:       0.395            0.16905          0.02397
+24:       0.562            0.47826          0.06522
+25:       0.582            0.19355          0.07527
+26:       0.655            0.27273          0.15152
+27:       1.494            0.55263          0.40789
+28:       0.750            0.42857          0.36607
+29:       0.134            0.00332          0.00309
+30:       0.171            0.00326          0.00279
+31:       0.151            0.00859          0.01050
+32:       0.174            0.00628          0.00419
+33:       0.163            0.00357          0.00212
+34:       0.209            0.00718          0.00551
+35:       0.447            0.06630          0.04530
+36:       0.298            0.02345          0.02513
+37:       0.383            0.03794          0.03201
+38:       0.384            0.04966          0.03691
+39:       0.462            0.06005          0.04804
+40:       0.367            0.03493          0.02821
+41:       0.481            0.04926          0.04383
+42:       0.964            0.11817          0.16839
+    p95_abs_mid share_trade_gt_0.5 share_mid_gt_0.5
+          <num>              <num>            <num>
+
+== 2) Direction of band crossings ==
+       fee symbol        period minutes share_out share_buy_token
+     <num> <char>        <char>   <int>     <num>           <num>
+  1:  0.00   COIN           all    4959  0.165961        3.61e-02
+  2:  0.00   CRCL           all   11852  0.164698        4.58e-02
+  3:  0.00   META           all    4719  0.154270        9.58e-02
+  4:  0.00   MSTR           all   12211  0.148800        5.38e-02
+  5:  0.00    SPY           all   15684  0.147220        5.18e-02
+ ---                                                             
+164:  0.25   HOOD excl. episode    6878  0.001454        1.45e-04
+165:  0.25    SPY excl. episode   12949  0.001158        0.00e+00
+166:  0.25   TSLA excl. episode   16150  0.001115        6.19e-05
+167:  0.25  GOOGL excl. episode   11458  0.000611        0.00e+00
+168:  0.25   NVDA excl. episode   18278  0.000219        1.64e-04
+     share_sell_token n_buy_token n_sell_token
+                <num>       <int>        <int>
+  1:         1.30e-01         179          647
+  2:         1.19e-01         543         1411
+  3:         5.91e-02         452          279
+  4:         9.57e-02         657         1169
+  5:         9.56e-02         812         1500
+ ---                                          
+164:         1.31e-03           1            9
+165:         1.16e-03           0           15
+166:         1.05e-03           1           17
+167:         6.11e-04           0            7
+168:         5.47e-05           3            1
+
+== 3) Run lengths (consecutive minutes), pooled ==
+    direction   fee       symbol        period  runs med_len mean_len p90_len
+       <char> <num>       <char>        <char> <int>   <num>    <num>   <num>
+ 1:       any  0.00 ALL (pooled)           all 12317       1     1.20       2
+ 2:       any  0.00 ALL (pooled)       episode   683       1     1.09       1
+ 3:       any  0.00 ALL (pooled) excl. episode 11634       1     1.20       2
+ 4:       any  0.08 ALL (pooled)           all  1548       1     1.30       2
+ 5:       any  0.08 ALL (pooled)       episode   307       1     1.09       1
+ 6:       any  0.08 ALL (pooled) excl. episode  1241       1     1.36       2
+ 7:       any  0.10 ALL (pooled)           all  1185       1     1.32       2
+ 8:       any  0.10 ALL (pooled)       episode   217       1     1.08       1
+ 9:       any  0.10 ALL (pooled) excl. episode   968       1     1.38       2
+10:       any  0.25 ALL (pooled)           all   421       1     1.51       2
+11:       any  0.25 ALL (pooled)       episode    42       1     1.17       2
+12:       any  0.25 ALL (pooled) excl. episode   379       1     1.55       2
+    max_len share_len1
+      <int>      <num>
+ 1:      31      0.872
+ 2:       4      0.925
+ 3:      31      0.869
+ 4:      27      0.835
+ 5:       3      0.928
+ 6:      27      0.811
+ 7:      27      0.816
+ 8:       3      0.926
+ 9:      27      0.791
+10:      26      0.741
+11:       3      0.857
+12:      26      0.728
+
+== 3) Run lengths, any direction, fee 0.08 , by token ==
+    direction   fee symbol        period  runs med_len mean_len p90_len max_len
+       <char> <num> <char>        <char> <int>   <num>    <num>   <num>   <int>
+ 1:       any  0.08   AAPL           all    48       1     1.25     2.0       4
+ 2:       any  0.08   AMZN           all    43       1     1.09     1.0       3
+ 3:       any  0.08   COIN           all    87       1     1.33     2.0       6
+ 4:       any  0.08   CRCL           all   362       1     1.14     1.0      12
+ 5:       any  0.08  GOOGL           all    41       1     1.10     1.0       3
+ 6:       any  0.08   HOOD           all    70       1     1.10     1.1       2
+ 7:       any  0.08   INTC           all    92       1     1.10     1.0       2
+ 8:       any  0.08   META           all   122       1     1.41     2.0      16
+ 9:       any  0.08   MRVL           all    68       1     1.21     2.0       4
+10:       any  0.08   MSTR           all   275       1     1.61     2.0      27
+11:       any  0.08   NVDA           all    50       1     1.14     2.0       3
+12:       any  0.08    QQQ           all    56       1     1.18     1.5       4
+13:       any  0.08    SPY           all    93       1     1.90     4.0      11
+14:       any  0.08   TSLA           all   141       1     1.13     1.0       4
+15:       any  0.08   AAPL       episode     6       1     1.00     1.0       1
+16:       any  0.08   COIN       episode     3       1     1.00     1.0       1
+17:       any  0.08   CRCL       episode   106       1     1.06     1.0       2
+18:       any  0.08  GOOGL       episode    14       1     1.00     1.0       1
+19:       any  0.08   HOOD       episode    26       1     1.04     1.0       2
+20:       any  0.08   INTC       episode     4       1     1.25     1.7       2
+21:       any  0.08   META       episode     8       1     1.00     1.0       1
+22:       any  0.08   MRVL       episode     2       1     1.00     1.0       1
+23:       any  0.08   MSTR       episode    44       1     1.25     2.0       3
+24:       any  0.08   NVDA       episode    16       1     1.25     2.0       3
+25:       any  0.08    QQQ       episode     8       1     1.38     2.3       3
+26:       any  0.08    SPY       episode    11       1     1.09     1.0       2
+27:       any  0.08   TSLA       episode    59       1     1.00     1.0       1
+28:       any  0.08   AAPL excl. episode    42       1     1.29     2.0       4
+29:       any  0.08   AMZN excl. episode    43       1     1.09     1.0       3
+30:       any  0.08   COIN excl. episode    84       1     1.35     2.0       6
+31:       any  0.08   CRCL excl. episode   256       1     1.18     2.0      12
+32:       any  0.08  GOOGL excl. episode    27       1     1.15     1.4       3
+33:       any  0.08   HOOD excl. episode    44       1     1.14     2.0       2
+34:       any  0.08   INTC excl. episode    88       1     1.09     1.0       2
+35:       any  0.08   META excl. episode   114       1     1.44     2.0      16
+36:       any  0.08   MRVL excl. episode    66       1     1.21     2.0       4
+37:       any  0.08   MSTR excl. episode   231       1     1.68     3.0      27
+38:       any  0.08   NVDA excl. episode    34       1     1.09     1.0       2
+39:       any  0.08    QQQ excl. episode    48       1     1.15     1.0       4
+40:       any  0.08    SPY excl. episode    82       1     2.01     4.0      11
+41:       any  0.08   TSLA excl. episode    82       1     1.22     2.0       4
+    direction   fee symbol        period  runs med_len mean_len p90_len max_len
+       <char> <num> <char>        <char> <int>   <num>    <num>   <num>   <int>
+    share_len1
+         <num>
+ 1:      0.833
+ 2:      0.930
+ 3:      0.805
+ 4:      0.901
+ 5:      0.927
+ 6:      0.900
+ 7:      0.902
+ 8:      0.746
+ 9:      0.838
+10:      0.738
+11:      0.880
+12:      0.893
+13:      0.645
+14:      0.901
+15:      1.000
+16:      1.000
+17:      0.943
+18:      1.000
+19:      0.962
+20:      0.750
+21:      1.000
+22:      1.000
+23:      0.818
+24:      0.812
+25:      0.750
+26:      0.909
+27:      1.000
+28:      0.810
+29:      0.930
+30:      0.798
+31:      0.883
+32:      0.889
+33:      0.864
+34:      0.909
+35:      0.728
+36:      0.833
+37:      0.723
+38:      0.912
+39:      0.917
+40:      0.610
+41:      0.829
+    share_len1
+         <num>
+
+== 5) Per token (all days) ==
+    symbol med_abs_mid share_out_fee0.08 share_out_fee0.1 share_out_fee0.25
+    <char>       <num>             <num>            <num>             <num>
+ 1:   MSTR      0.0668           0.03628          0.03120          0.018344
+ 2:   COIN      0.0683           0.02339          0.02117          0.014116
+ 3:   HOOD      0.0710           0.01015          0.00659          0.001451
+ 4:   CRCL      0.1048           0.03493          0.02649          0.004894
+ 5:    SPY      0.0257           0.01129          0.00682          0.001148
+ 6:    QQQ      0.0273           0.00943          0.00700          0.001857
+ 7:   AAPL      0.0239           0.00441          0.00346          0.002206
+ 8:  GOOGL      0.0319           0.00329          0.00212          0.000585
+ 9:   NVDA      0.0374           0.00255          0.00196          0.000402
+10:   TSLA      0.0416           0.00851          0.00503          0.000964
+11:   AMZN      0.0420           0.00865          0.00681          0.003129
+12:   META      0.0602           0.03645          0.03327          0.016741
+13:   INTC      0.0705           0.01338          0.01073          0.005562
+14:   MRVL      0.1372           0.02698          0.02369          0.012833
+    med_run_len half_life_min              group
+          <num>         <num>             <char>
+ 1:           1         29.99      Crypto-linked
+ 2:           1            NA      Crypto-linked
+ 3:           1          2.61      Crypto-linked
+ 4:           1          9.12      Crypto-linked
+ 5:           1         23.63                ETF
+ 6:           1          4.75                ETF
+ 7:           1         15.29 Other single stock
+ 8:           1         11.35 Other single stock
+ 9:           1         10.02 Other single stock
+10:           1          5.71 Other single stock
+11:           1         19.23 Other single stock
+12:           1         13.62 Other single stock
+13:           1         14.14 Other single stock
+14:           1          9.89 Other single stock
+
+== 5) Group medians ==
+                group                                   tokens med_abs_mid
+               <char>                                   <char>       <num>
+1:      Crypto-linked                      MSTR COIN HOOD CRCL      0.0696
+2:                ETF                                  SPY QQQ      0.0265
+3: Other single stock AAPL GOOGL NVDA TSLA AMZN META INTC MRVL      0.0418
+   share_out_fee0.08 share_out_fee0.1 share_out_fee0.25 med_run_len
+               <num>            <num>             <num>       <num>
+1:           0.02916          0.02383           0.00950           1
+2:           0.01036          0.00691           0.00150           1
+3:           0.00858          0.00592           0.00267           1
+   half_life_min
+           <num>
+1:          9.12
+2:         14.19
+3:         12.48
+
+== 6) Trade count vs median midpoint gap ==
+     method     n estimate p_value
+     <char> <int>    <num>   <num>
+1: spearman    14   -0.402   0.155
+2:  pearson    14   -0.382   0.177

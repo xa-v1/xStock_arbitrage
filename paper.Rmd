@@ -1,0 +1,275 @@
+---
+title: "How Well do Tokenized Stocks Track Their Underlying Shares? Tracking Error and Limits to Arbitrage on Kraken's xStocks"
+author: "Xavier Vortigern, Oregon Blockchain Group"
+abstract: | 
+  Tokenized stocks offer a blockchain-based approach to traditional equity markets, allowing users to trade around the clock, but do these tokenized stocks actually track the prices of their underlying shares? Using every trade from 14 Kraken xStocks from August 2025 to October 2026, matched minute by minute to the underlying stocks, we find that they do. Once the token's bid-ask spread is stripped out, the typical gap is just 0.02–0.04% for the large tech stocks and ETFs. At Kraken's 0.08% trading fee, gaps large enough to clear trading costs appear in under 4% of minutes and usually vanish within a single minute. The real cost of holding a token is the spread paid to trade it, not mispricing. When the stock market closes, tracking breaks down. On the weekends, tokens overshoot and their moves carry through to Monday's open only by about half. Their weekend price carries some information about Monday's open, but none beyond what Bitcoin and the broader market already show.
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+fontsize: 11pt
+output:
+  pdf_document:
+    number_sections: false
+bibliography: references.bib   
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(data.table); library(knitr); library(kableExtra)
+```
+
+# Introduction
+
+## Tokenized Stocks
+Tokenized stocks are an emerging class of assets that sit directly at the intersection of decentralized finance and traditional finance. The idea is simple: they bring stocks on-chain, allowing investors to gain exposure to equities through blockchain infrastructure. The actual shares of the stock are held by a third party entity, who purchases and holds them through a licensed broker. This entity then mints corresponding tokens on-chain, which can be traded by users, with the on-chain price meant to track the price of the underlying stock. The shares backing xStocks (Kraken's tokenized stock offering) are held mainly by Alpaca Securities [@stein_x_post].
+
+But why? What is the point of holding exposure through a third party, when one could simply buy the stock directly? There are two main reasons [@arkham_tokenized]. First, tokenized stocks lower the barrier to entry. They allow the purchase of fractional shares, something not offered by all brokers, and often have lower fees and fewer account requirements. Second, they can lower barriers to US equity exposure for investors in emerging markets, particularly where brokerage access, minimum balances, or capital controls make direct ownership costly. For example, take an investor in a country with strict capital controls. They may not be able to open a brokerage account in the US, or they may face high fees and restrictions on transferring funds abroad. Tokenized stocks relieve some of these issues. Additionally, most tokenized stocks are available for trading 24/5, with select available to trade 24/7 (including weekends), which is a major advantage for traders living in regions with big time zone differences or for those who want to react to news outside of regular market hours.
+
+Mechanically, there is a lot that goes on under the hood when trading tokenized stocks. In the specific case of xStocks, Kraken keeps the token price aligned with the underlying stock price using market makers. These are the entities that post the bid and ask prices for the token, and hedge them with the underlying stock, updating the price in real time. Outside of regular market hours, when there is no underlying price to track, they use "alternative data sources including ATS platforms, index futures, and internal models to approximate fair value" [@kraken_xstock_faqs]. 
+
+There is a chain of intermediaries that go into keeping prices aligned, including the market makers, Backed (Kraken's token minter), and Alpaca Securities. Say, for example, that NVDAx is trading above NVDA. A market maker will respond to this by buying shares of NVDA with its own money, which go into an account owned by Backed at Alpaca. Backed will then mint new NVDAx and give it to the market maker, charging a fee of up to 0.5%  [@backed_jnjx_final_terms]. The market maker then sells this NVDAx, creating extra supply and pushing the price back down to be in line with NVDA. 
+
+Alpaca earns fees for holding the shares, Backed earns its minting fees from the market makers, and market makers earn the bid-ask spread from buying and selling tokens, plus any arbitrage they make when correcting prices. Kraken notes that spreads are wider outside regular market hours, and that at market open when prices diverge the most, gaps are rapidly corrected via arbitrage, a concept explained further in the next section. 
+
+## Exchange Arbitrage
+Exchange arbitrage is a well known phenomenon in financial markets that occurs when the same asset trades at different prices on multiple exchanges. One of the most classic examples of exchange arbitrage goes back to the early days of Bitcoin, where large price differences between exchanges created opportunities for traders to guarantee profit by buying low on one exchange and selling high on another. Although a tokenized stock and its underlying stock are not considered the same asset, a tokenized stock is fundamentally created to track the price of the underlying stock, raising the question of whether or not tokenized stocks can be exploited to find similar arbitrage opportunities.
+
+We will attempt to answer this question by examining three main hypotheses:
+
+H1: Tokenized stocks track their underlying shares closely during regular trading hours, with minimal tracking error.
+
+H2: Of the price gaps that occur, the magnitude of the gaps will be larger for tokenized stocks with lower trading volume. 
+
+H3: The price of tokenized stocks trading on the weekend will provide additional information about where the underlying stock will open on Monday. 
+
+# Data
+
+Two main data sources will be used for this analysis. First, our tokenized stock data comes from Kraken's tokenized stock market, xStocks. Second, our underlying stock data comes from Databento, which provides 1-minute OHLCV bars for the underlying stocks [@databento].
+
+## Tokens
+Kraken's public API provides free access to every historic trade for each of their 177 xStock tokens. However, many of these tokens are illiquid, with very few trades per day. To focus on the most relevant tokens, we select those which have at least 100 trades per day on average and have been trading since before 2026. The rule that selects on trade volume was based on recent trade volume, so the early months for some of these tokens are still relatively thin. These tokens are all either mega-cap stocks or crypto-linked names, which may introduce some selection bias into the analysis.
+
+## Stock bars
+Databento provides 1-minute OHLCV bars for the underlying stocks, which will be used to compare against the tokenized stock prices. The bars are NASDAQ trades only, rather than consolidated prices across multiple exchanges. The 1-minute bars provide a high level of granularity, allowing for a detailed analysis of the price gaps between the tokenized stocks and their underlying shares.
+
+The following fourteen stocks were selected for analysis after filtering:
+
+Apple (AAPL), Amazon (AMZN), Coinbase (COIN), Circle (CRCL), Google (GOOGL), Robinhood (HOOD), Intel (INTC), Meta (META), Marvell Technology (MRVL), Strategy (MSTR), Nvidia (NVDA), the NASDAQ 100 ETF (QQQ), the S&P 500 ETF (SPY), and Tesla (TSLA).
+
+## Data quality
+The Kraken data contain 873,932 unique trades across the 14 tokens during the researched time span. Trading activity varies over the sample rather than rising steadily. August 2025 is thin for every token, and for most tokens, the longest stretch without a trade falls in the first week after listing. 
+
+Activity while the stock market is closed differs sharply across tokens. AMZNx, COINx, INTCx, METAx and MRVLx go more than 48 hours without a trade on almost every weekend through October 2026. This resembles a weekend trading halt, however the cause of this could not be identified. The other nine tokens trade on weekends from mid November 2024 to early January 2025 onward, and only they enter the main weekend test, minus SPY and QQQ which are used as market controls. On the stock side, the Databento files cover 291 trading days for all 14 tickers, from August 12th 2025 to October 9th 2026, with the standard 390 one-minute bars per regular session, except on 67 days for CRCL and 33 for COIN where bars were missing .
+
+```{r trade-size}
+ts <- fread("output/trade_size.csv")
+lo <- ts[which.min(median_usd)]; hi <- ts[which.max(median_usd)]
+n_retail <- sum(ts$share_under_100 > 0.5)
+```
+
+Trade sizes for xStocks are relatively small. The median trade ranges from about \$`r lo$median_usd` (`r lo$symbol`x) to about \$`r hi$median_usd` (`r hi$symbol`x), and for `r n_retail` of the 14 tokens, more than half of all trades are under \$100. However, Kraken records each fill separately which can cause a single order to show up as multiple trades, so these figures may understate the size of the orders behind them. Daily dollar volume is also small compared to traditional stock volume, averaging between about \$`r round(ts[which.min(usd_per_day_k)]$usd_per_day_k)`K (`r ts[which.min(usd_per_day_k)]$symbol`x) and \$`r round(ts[which.max(usd_per_day_k)]$usd_per_day_k)`K (`r ts[which.max(usd_per_day_k)]$symbol`x) per day over the sample.
+
+# Methodology
+## Measuring the gap
+In our case, an arbitrage opportunity exists when there is a price gap between, say, NVDAx and NVDA. This gap can be computed by simply finding the percent difference between the two prices. Say NVDA is priced at \$100 and NVDAx is priced at \$100.50, giving a gap of 0.5%. 
+
+The problem with our xStock data is that it is made up of individual *trades*. Each datapoint is either a buy or sell, and buys are executed at the ask while sells are executed at the bid. This means that when you look at a trade, if a gap is observed, this gap may be due to the fact that the trade was executed at the ask or bid, rather than a true gap between the two prices. 
+
+To account for this, we will use the midpoint between the last buy and last sell price for each tokenized stock, rather than the trade price. The midpoint takes the average of a buy gap and a sell gap, meaning that spreads that were a result of the bid-ask spread will be averaged out. To calculate the midpoint, we need both a buy and a sell, but sometimes only buys happen in a given minute. In this case, we will use the last sell price from up to five minutes in the past, and compare it with the stock in that earlier minute. Differences of more than five minutes are deemed too stale to be useful, so that minute is skipped. 
+
+The midpoint is the best estimate of the token's "fair" price once the bid-ask spread has been removed. The midpoint gap therefore measures mispricing between the two assets. It measures how far the price implied by the market makers sits from the price of the underlying stock. 
+
+## No-arbitrage band
+
+Arbitrage is performed by buying the asset on the cheaper exchange, selling it on the more expensive one simultaneously, and closing both positions when the prices come back together. If you have a 1% price gap, you pocket 1% of the value of that asset in the end. 
+
+Kraken charges a fee for every xStocks trade: 0.08% for a price taker and 0% for a maker. We use the 0.08% fee, assuming that a retail trader trading at minute-level frequency is a price taker [@kraken_pro_fees]. Buying and selling therefore costs 0.16% in fees. The trader also crosses the bid-ask spread twice. The no-arbitrage band is created from actual trade prices, which already include the first crossing, so only the second crossing is added. The half-spread is estimated each month for each token (typically 0.02% to 0.10%). The total cost is $c = 2 \times 0.08\% + \text{half-spread}$, roughly 0.2%. 
+
+The no-arbitrage band is the range of gaps from $-c$ to $+c$. A gap inside this range is too small to cover costs and is not counted as an opportunity. If the profit that is set to be gained by your observed price gap is less than the trading costs, you are still operating at a loss even though you may have caught a real price discrepancy. We will ignore the stock side trading costs for now, ignore slippage, and assume that you can short any stock. 
+
+## Persistence
+
+Beyond knowing the size of price gaps, we also want to know how long they persist. Do prices drift apart for hours, or do they correct back together within minutes? To test this, each regular market trading day is split into 26 fifteen minute blocks: 9:30-9:45, 9:45-10:00, etc. For each block, we compute the median gap between the token and stock.  We then regress each block's median gap on the previous block's median gap from the same day, an AR(1) model:
+
+$$\text{Gap}_{k} = \alpha + \rho \times \text{Gap}_{k-1} + \varepsilon$$
+where $\text{Gap}_k$ is the median midpoint gap in 15-minute block $k$. Here $\rho$ measures how much of a gap carries over to the next 15-minute block: near 1 means gaps persist, near 0 means they disappear within a block. From $\rho$ we compute the half-life, the time it takes for half of a gap to close: $15 \times \ln(0.5) / \ln(\rho)$ minutes, defined when $\rho$ is between 0 and 1.
+
+## Determinants
+
+When a gap occurs, we also want to know the factors that are associated with it. As we hypothesized, maybe gaps are larger for tokens with lower trading volume. To test this, we will regress the size of the gap on the trading volume of the token, the volatility of the underlying stock, the token's spread, and the share of trading that happened in the first 30 minutes of the day. This will be run for each token per day, so the trading volume, volatility, spread, and share of trading will all be daily values. We will additionally use token and date fixed effects. Token fixed effects compare each token with its own average, removing permanent differences between tokens. Date fixed effects compare tokens with each other on the same day, removing anything that affects all tokens at once, such as market-wide news. The regression is:
+
+$$|\text{Gap}| = \beta_1 \ln(\text{Trades}) + \beta_2\,\text{Volatility} + \beta_3\,\text{Half-spread} + \beta_4\,\text{Opening share} + \text{token FE} + \text{date FE} + \varepsilon$$
+
+We will use clustered standard errors at the date level to account for the fact that each asset is likely reacting to the same market conditions on a given day. 
+
+
+## The Weekend Test
+
+As discussed earlier, an advantage of trading tokenized stocks is that they keep trading on the weekends while the stock market is closed. This means that we have no stock price to compare the token price with, thus we have no gaps and no arbitrage opportunities on weekends. Since we can't measure gaps on weekends, we will instead examine a different question: do the token prices on the weekend help predict where the stock opens on Monday?
+
+By "weekend," we refer to any window where the stock market is closed, which covers holidays as well. For each token and weekend, we compare three prices: the stock's Friday close, the token's price at 8pm ET on Sunday, and the stock's Monday open at 9:30. The token's Sunday price is its last trade at or before 8pm, and it must be at most 120 minutes old, since weekend trading is thin. For holidays, Friday and Monday are replaced by the last trading day before the market closes and the first trading day after it reopens, and the token price is taken at 8pm the evening before the open. We then measure how far the token has drifted from the stock's last close, and how far the stock opens from that same close:
+
+$$\text{Token drift} = 100\left(\frac{\text{Token price, Sunday 8pm}}{\text{Stock close, Friday}} - 1\right), \qquad
+\text{Opening gap} = 100\left(\frac{\text{Stock open, Monday}}{\text{Stock close, Friday}} - 1\right)$$
+
+The main regression is:
+
+$$\text{Opening gap} = \alpha + \beta \times \text{Token drift} + \varepsilon$$
+
+A slope of $\beta = 0$ means the token's weekend price says nothing about the open. 
+
+While the stock is closed, the token trades on a crypto exchange among mostly crypto traders, and three of the tokens in this sample (MSTR, CRCL, HOOD) are companies whose value is tied to crypto markets. A token's weekend move could therefore forecast the open simply because it follows Bitcoin or the broader market. To separate this, we add a control for Bitcoin's returns over the same hours, as well as SPYx's own closed hours moves as a broader market control. SPY and QQQ are dropped from the controlled regression as a result. Clustered standard errors are used again, because all tokens share the same weekend news.
+
+Five tokens (AMZNx, COINx, INTCx, METAx, MRVLx) are excluded because they do not trade on weekends. Windows before November 2025 are dropped from the sample as no token has recent enough trading activity to create a Sunday price before this point. We will then compare two forecasts of the Monday open: one based only on Bitcoin's and SPYx's weekend moves, and one that also adds the token's own weekend price. Incorporating the BTC and SPYx controls mirrors the information that a trader would have access to when making decisions about opening positions on Monday. They might look at BTC performance over the weekend to gauge what the open might look like for crypto-linked companies, and they might look at SPYx's performance to gauge what the open might look like for the broader market. We will then compare these two forecasts using a Diebold-Mariano test [@diebold1995] and a Clark-West test [@clark2007], which is designed for cases where one forecast is a simpler version of the other. Each forecast is estimated on every weekend except the one being predicted.
+
+# Results
+## The Spread Issue
+
+First we will go over the finding that justifies the use of the midpoint rather than the trade price. Between October 15th and November 21st 2025, token prices were consistently far from their stock's price. The median price gap was between 0.41%-0.52% across all tokens, vs. a median gap of 0.03%-0.15% for the rest of the sample. The tokens' half spread, which was 0.02% and 0.05% in September and December respectively, jumped up to 0.34% in October and 0.26% in November (Figure 1). 
+
+```{r fig-halfspread, out.width="100%", fig.cap="Effective Half-Spread of Each Token by Month. Shaded Region is October 15th - November 21st"}
+include_graphics("output/fig_half_spread.png")
+```
+
+Only 9-31% of token buy trades in this period were priced inside the stock's high-low range for the same minute, compared with 26-67% outside of this period. We can also see a large spike in the half spread for AMZNx in mid February, and another spike for AMZNx, METAx, MRVLx, and COINx in mid June. The reason for the widened spread during these months is unknown, but we will use the midpoint price for analysis going forward. Results excluding this abnormal period are similar, but not reported here. 
+
+## How Closely do Tokens Track?
+
+As expected, tokens track their underlying stocks closely (Table 1). The median absolute gap is less than 0.05% for the large tech stocks and the two ETFs, and between 0.06%-0.14% for the rest, with MRVL the largest. Even the 95th percentile gap is less than 1% for all tokens. 
+
+```{r tab-mid}
+sm <- fread("output/same_minute.csv")[period == "all"]
+sm <- merge(sm, fread("output/trade_size.csv")[, .(symbol, trades)], by = "symbol")
+setorder(sm, med_abs_mid)
+kable(sm[, .(Token = paste0(symbol, "x"),
+             Trades = trades,
+             `Trade gap` = round(med_abs_trade, 3),
+             `Midpoint gap` = round(med_abs_mid, 3))],
+      format.args = list(big.mark = ","),
+      caption = "Median Absolute Gap Between Token and Stock (%), Measured on the Same Minutes")
+```
+
+As a confirmation of our decision to use the midpoints, the gaps based on last trade are bigger than the gaps based on the midpoint for every token except MRVL. Measured gaps are largest in the first 15 minutes after the open, when the stock moves most within each minute. Because token trades are compared with the stock's price at the end of the minute, part of the measured gap reflects this movement rather than mispricing, so the midpoint gaps reported here likely overstate the true gap.
+
+If we look at trade volume, there is no apparent pattern between the number of trades and the midpoint gap or trade gap. Although MRVLx has the least trading activity and the largest median gap, this pattern is not consistent as METAx has the 2nd least trading activity but sits in the middle of the median gap size rankings. Across tokens, the Spearman correlation coefficient between trade count and median midpoint gap is -0.4, showing a slight negative relationship, however the p-value on this estimate is 0.16, so it is not statistically significant. 
+
+## Does the Gap Clear Estimated Trading Costs?
+
+In our sample, gaps large enough to clear our estimated trading costs are rare. At the Kraken Pro taker fee of 0.08%, the token with the fewest minutes outside the no-arbitrage band is NVDA, with 0.25% of minutes, and the token with the most minutes outside the band is META, with 3.6% of minutes. When a gap does clear the band, it hardly ever persists: 83% of the time, the gap is gone within a single minute, and 90% of the time it lasts two minutes or less (Table 3). Most of these gaps, about 77%, occur when the token price is above the stock price, as opposed to when the stock price is above the token price. 
+
+```{r tab-band}
+b <- fread("output/band.csv")[period == "all"]
+t3 <- dcast(b, symbol ~ fee, value.var = "share_minutes_out")
+setnames(t3, c("symbol", "f0", "f008", "f010", "f025"))
+t3 <- merge(t3, b[fee == 0.08, .(symbol, days_any = share_days_any_out)], by = "symbol")
+setorder(t3, -f008)
+kable(t3[, .(Token = paste0(symbol, "x"),
+             `Fee 0%` = round(100 * f0, 1),
+             `Fee 0.08%` = round(100 * f008, 1),
+             `Fee 0.10%` = round(100 * f010, 1),
+             `Fee 0.25%` = round(100 * f025, 1))],
+      caption = "Share of Minutes (%) in Which a Token Trade Lies Outside the No-arbitrage Band, Tested at Different Trading Fees")
+```
+```{r tab-runs}
+r <- fread("output/band_runs.csv")[symbol == "ALL (pooled)" & direction == "any" & period == "all"]
+kable(r[, .(`Fee (%)` = fee, Runs = runs,
+            `Share lasting 1 minute (%)` = round(100 * share_len1),
+            `Mean length` = round(mean_len, 2),
+            `90th percentile` = p90_len, `Longest` = max_len)],
+      format.args = list(big.mark = ","),
+      caption = "Length of Runs of Consecutive Minutes Outside the Band")
+```
+
+These assumptions favor the finding of arbitrage opportunities, as we have ignored many factors that would make trading more expensive. On the stock side, we have completely ignored trading costs as well as the fact that shorting a stock is significantly more expensive than buying it. We have also ignored slippage, assuming that the token and stock can be traded at their exact observed price. This is likely not the case, as prices often "slip" slightly as orders are filled. 
+
+We will test the robustness of our findings by varying the fee and looking at the share of minutes outside the no-arbitrage band. The results are shown in Table 2, and the share of minutes outside the band at the 0.08% fee by time of day is shown in Figure 2.
+
+```{r fig-heat-band, out.width="100%", fig.cap="Share of minutes outside the band at the 0.08% fee, by time of day. Blank cells have fewer than 30 minutes."}
+include_graphics("output/fig_heat_band.png")
+```
+
+Minutes outside the no-arbitrage band are spread across the day rather than concentrated at the open (Figure 2). Each cell in the heatmap represents the given time slot for that token across all trading days in the sample. Cells are left blank if there were less than 30 observed minutes that contained gaps within that time slot across the whole sample. By group, crypto-linked tokens have the most minutes outside the band (2.9%), ahead of the two ETFs (1.0%) and the other single stocks (0.9%). However, with our small sample size in each group we cannot say that these differences are statistically significant. 
+
+## Persistence
+
+To measure how quickly gaps disappear, we regress each 15-minute block's median gap on the previous block's gap within the same day, an AR(1) model. A coefficient near 1 means gaps persist, and a coefficient near 0 means they vanish within 15 minutes. Pooling all tokens, the AR(1) coefficient on 15-minute blocks is 0.4, a half-life of about 11 minutes (Table 4). However, the speed of reversion varies widely. The half-life is 3 to 6 minutes for HOOD, QQQ and TSLA, and 19 to 30 minutes for AMZN, SPY and MSTR. The coefficient for COIN is close to 0, so no half life can be computed. There is no clear pattern by group, as the two ETFs are on opposite ends of the spectrum, and crypto-linked tokens are spread across the range.
+
+```{r tab-pers}
+p <- fread("output/persistence.csv")[period == "all"]
+p[, ord := symbol == "ALL (pooled)"]
+setorder(p, ord, half_life_min, na.last = TRUE)
+kable(p[, .(Token = fifelse(symbol == "ALL (pooled)", "All (pooled)", paste0(symbol, "x")),
+            Blocks = n, rho = round(rho, 2), SE = round(se, 3),
+            `Half-life (min)` = round(half_life_min, 1))],
+      caption = "AR(1) of the 15-minute median midpoint gap within the trading day. Half-life = 15 ln(0.5)/ln(rho) for 0 < rho < 1.")
+```
+
+## What Predicts the Gaps?
+
+Across the entire sample, the most robust predictor from the regression is the underlying stock's volatility (Table 5). Holding all else fixed, there is evidence that a 1 percentage point increase in the underlying stock's daily realized volatility is associated with a 0.031 percentage point increase in the absolute size of the gap, a very small effect. The token's number of trades is not significant once date fixed effects are included, although it is negative and significant without them, so its apparent effect reflects busy trading days rather than busy individual tokens. The spread and the share of trading at market open are not significant once date fixed effects are included. 
+
+```{r tab-det}
+d <- fread("output/determinants_table.csv")
+d <- d[match(c("rv", "log_trades", "half_spread", "open_share"), term),
+       .(term, `(1) token FE`, `(3) MAIN: token + date FE`)]
+d[, term := c("Realized volatility", "Log trades", "Half-spread", "Opening share")]
+
+# Fit statistics for the same two specs, one row per statistic
+fit <- fread("output/determinants_fit.csv")
+f1 <- fit[spec == "(1) token FE"]
+f3 <- fit[spec == "(3) MAIN: token + date FE"]
+stats <- data.table(
+  term = c("Token-days", "Trading days", "R$^2$"),
+  `(1) token FE`              = c(format(f1$N, big.mark = ","), f1$days, sprintf("%.2f", f1$R2)),
+  `(3) MAIN: token + date FE` = c(format(f3$N, big.mark = ","), f3$days, sprintf("%.2f", f3$R2)))
+d <- rbind(d, stats)
+
+setnames(d, c("", "Token FE", "Token + date FE"))
+kable(d, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "",
+      caption = "Determinants of the Daily Median Absolute Midpoint Gap (\\%)") |>
+  kable_styling(latex_options = "HOLD_position") |>
+  row_spec(4, hline_after = TRUE) |>
+  footnote(general = "$^{*}p<0.1$, $^{**}p<0.05$, $^{***}p<0.01$ \n Clustered Standard Errors",
+           general_title = "Note:", footnote_as_chunk = TRUE,
+           threeparttable = TRUE, escape = FALSE)
+```
+
+## Off-hours price discovery
+For each token and weekend, we compare how far the token has moved from the stock's Friday close by Sunday at 8pm with how far the stock actually opens from that close on Monday. A token that predicted perfectly would show the same move in both.
+ 
+The token's price on Sunday evening carries some information about where the stock opens on Monday, but none beyond what Bitcoin and the broader market already show (Figure 3). As a forecasting tool, the token's weekend drift is not useful. 
+
+```{r fig-weekend, out.width="65%", fig.pos="H", fig.align="center", fig.cap="Stock Gap at the Open Against the Token's Drift From the Stock's Last Close at 20:00 ET the Evening Before, Weekend and Holiday Windows."}
+include_graphics("output/fig_weekend_scatter.png")
+```
+
+As a reminder, a slope of 1 means the token perfectly predicts the stock's opening price. Once Bitcoin and SPYx are controlled for, the slope falls to 0.37 and is not significant (p = 0.15).
+
+We next test whether the token's weekend price improves a forecast of the Monday open that already uses Bitcoin's and SPYx's weekend moves. It does not: a Diebold-Mariano test finds no difference in squared forecast errors (p = 0.85), and neither does a Clark-West test, which corrects for the fact that one forecast is a simpler version of the other (CW-Stat = 0.65, one-sided p = 0.26). Without the controls, the token's price does help predict the open (slope 0.47, p = 0.019), and on the same 32 weekends this holds in the Clark-West test (one-sided p = 0.028). The drop is therefore due to the controls: the token's weekend price contains information about the open, but it is information that Bitcoin and the market already carry. H3 is not supported.
+
+Among the non-crypto stocks and ETFs, AAPLx is the weakest weekend forecaster, being a better forecast than Friday's close on only 27% of weekends (Table 6). TSLAx and SPYx forecast best, with misses about a third smaller than the naive forecast's. With nine tokens in the sample, this is descriptive only.
+
+```{r tab-weekend-token}
+wt <- fread("output/weekend_token_compare.csv")
+setorder(wt, -beat_naive)
+kable(wt[, .(Token = paste0(symbol, "x"), Weekends = windows,
+             `Median miss (%)` = round(med_abs_miss, 2),
+             `Beat naive (%)` = round(100 * beat_naive))],
+      caption = "Weekend Forecast Miss by Token")
+```
+
+# Limitations
+The findings in this analysis come with several limitations that should be considered. First, the sample covers 14 of Kraken's xStocks, selected on recent trading activity, so it consists of liquid large-cap and crypto-linked names. It is possible that gaps are larger for the thinly traded tokens excluded here. 
+
+Next, stock prices come from one-minute bars, so token and stock prices can be up to a minute apart, which may inflate the measured gap on volatile days. Without historical bid and ask quotes or order book depth for either market, the token's spread is inferred from buy and sell trades, which is not a perfect estimate. It is entirely possible that, were an arbitrage strategy run live, there could be many more opportunities to trade than are observed here, or far fewer opportunities. 
+
+Next, the fees assumed are Kraken's published rates as of November 2026, which may differ from those during the sample. There may also be other costs to trading tokens that are not accounted for, not to mention all costs of trading the underlying stock that were ignored. The no-arbitrage band is therefore a very conservative estimate of the true trading costs.
+
+Finally, the weekend test is run on a small sample size, only including 32-45 weekends. It lacks a control for overnight trading, or pre- and post-market trading, which is likely factored into token pricing. It also excludes five tokens that do not trade when the market is closed, so its estimates are not as robust as the main analysis.
+
+# Conclusion
+This analysis tests whether tokenized stocks track the price of their underlying stock's shares, using every Kraken trade for 14 xStocks from August 2025 to October 2026. While the stock market is open, the evidence points to yes. Once the bid-ask spread is accounted for, the typical gap is a few hundredths of a percent, gaps close with a half-life of about 11 minutes, and those large enough to clear estimated trading costs are rare and usually last a single minute. Gaps are larger on volatile days, but not on days with less trading. When the stock market is closed, the token's price carries some information about where the stock will open, but none beyond what Bitcoin and the broader market already show.
+
+Future work should expand the sample to thinly traded tokens, and volatile token-stock pairs, as mispricings may be larger for this group. They should also use order book data to measure costs directly and add overnight trading prices as a control in the weekend test. Additionally, a live test of an arbitrage strategy would be useful to see if the gaps observed here are exploitable in practice, or if they are simply a result of the data and methodology used.
+
+# References
+
+<div id="refs"></div>

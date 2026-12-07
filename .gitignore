@@ -1,0 +1,15 @@
+# Data: not redistributed (see README "Data sources")
+kraken_data/
+kraken_test/
+clean/
+btc_data/
+ohlcv1m_14tickers.csv
+# Derived minute-level data built from licensed Databento prices
+output/*.rds
+# Local / personal
+CLAUDE.md
+.claude/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

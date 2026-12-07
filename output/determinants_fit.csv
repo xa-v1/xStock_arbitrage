@@ -1,0 +1,6 @@
+spec,N,days,R2
+(1) token FE,1225,251,0.34
+"(2) token FE, no half_spread",1225,251,0.299
+(3) MAIN: token + date FE,1225,251,0.518
+"(4) as (3), 2-way cluster",1225,251,0.518
+"(5) as (3), log outcome",1225,251,0.694

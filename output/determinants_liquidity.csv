@@ -1,0 +1,10 @@
+term,(6) POST-HOC: log dollar volume,"(7) POST-HOC: + Amihud, trade size"
+N,1225,1225
+days,251,251
+half_spread,0.1413 (0.1386),0.1372 (0.1379)
+log(amihud),"",-0.0043** (0.0019)
+log_dvol,0.0056** (0.0026),""
+log_trade_usd,"",0.0056** (0.0027)
+log_trades,"",-0.0071 (0.0053)
+open_share,0.0224 (0.0218),0.0190 (0.0214)
+rv,0.0276*** (0.0080),0.0305*** (0.0076)

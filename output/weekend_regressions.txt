@@ -1,0 +1,35 @@
+Regressor: drift_K | dropped: AMZN,COIN,INTC,META,MRVL
+== 1) stock gap ~ token move ==
+N = 276 | clusters = 45 | R2 = 0.161
+            Estimate Std. Error t value Pr(>|t|)  
+(Intercept)  0.12192    0.16482  0.7397  0.46009  
+x            0.47452    0.19568  2.4250  0.01595 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Test slope = 1: t = -2.69
+
+== 2) + BTC and SPYx controls ==
+N = 187 | clusters = 32 | R2 = 0.162
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 0.172238   0.220676  0.7805   0.4361
+x           0.370820   0.249372  1.4870   0.1387
+r_btc       0.084390   0.085812  0.9834   0.3267
+r_mkt       0.098229   0.391991  0.2506   0.8024
+
+Test slope = 1: t = -2.52
+
+== 3) crypto-linked interaction ==
+N = 187 | clusters = 32 | R2 = 0.177
+               Estimate Std. Error t value Pr(>|t|)   
+(Intercept)   0.0058278  0.1234491  0.0472 0.962400   
+x             0.5315546  0.1713750  3.1017 0.002232 **
+cryptoTRUE    0.4434298  0.4315469  1.0275 0.305540   
+r_btc         0.0949466  0.0736374  1.2894 0.198911   
+r_mkt         0.0515991  0.3994603  0.1292 0.897365   
+x:cryptoTRUE -0.2142849  0.2440831 -0.8779 0.381152   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Test slope = 1: t = -2.73
+

@@ -1,0 +1,59 @@
+weekend_robust.R run 2026-12-06 17:04:05 
+
+== Specs ==
+                                   spec     N clusters slope    se p_slope0
+                                 <char> <int>    <int> <num> <num>    <num>
+ 1:                 Main 1: no controls   276       45 0.475 0.196    0.019
+ 2:                 Main 2: + BTC, SPYx   187       32 0.371 0.249    0.147
+ 3:          1) Main 1 on Main 2's rows   187       32 0.450 0.209    0.039
+ 4:              2a) K staleness 30 min   142       40 0.384 0.232    0.106
+ 5:    2a) K staleness 30 min, controls    58       19 0.076 0.464    0.872
+ 6:                2b) K = Monday 04:00   519       61 0.755 0.082    0.000
+ 7:    2c) drop windows before Nov 2025   276       45 0.475 0.196    0.019
+ 8:                 2d) r_tok regressor   197       44 0.381 0.216    0.085
+ 9:       2d) r_tok regressor, controls    91       20 0.065 0.294    0.827
+10:           3) buy/sell midpoint at K   135       37 0.311 0.236    0.195
+11: 3) buy/sell midpoint at K, controls    75       22 0.023 0.372    0.951
+    t_slope1    r2
+       <num> <num>
+ 1:    -2.69 0.161
+ 2:    -2.52 0.162
+ 3:    -2.63 0.155
+ 4:    -2.66 0.099
+ 5:    -1.99 0.119
+ 6:    -3.01 0.523
+ 7:    -2.69 0.161
+ 8:    -2.86 0.110
+ 9:    -3.18 0.055
+10:    -2.92 0.099
+11:    -2.63 0.084
+
+== Forecast benchmark ==
+Rows 276, windows 45
+MSE naive (open = Friday close): 3.581
+MSE token one-for-one:           3.679
+MSE token x slope (out-of-sample): 3.299
+naive - one-for-one: diff = -0.098, SE = 1.011, p = 0.923
+naive - out-of-sample: diff = 0.282, SE = 0.604, p = 0.641
+Clark-West (naive vs out-of-sample): adj diff = 1.006, SE = 0.412, stat = 2.44, one-sided p = 0.009
+Same sign as stock gap: 0.652
+
+== Forecast benchmark with BTC and SPYx controls ==
+Rows 187, windows 32
+MSE naive: 4.578 | token only: 4.352 | BTC + SPYx: 4.419 | BTC + SPYx + token: 4.551
+Clark-West (naive vs token, same rows): adj diff = 1.178, SE = 0.592, stat = 1.99, one-sided p = 0.028
+BTC + SPYx  -  BTC + SPYx + token: diff = -0.132, SE = 0.672, p = 0.845
+Clark-West (BTC + SPYx vs BTC + SPYx + token): adj diff = 0.308, SE = 0.477, stat = 0.65, one-sided p = 0.261
+
+
+== Leave-one-window-out (slope of Main 1) ==
+range 0.425 to 0.691, median 0.474
+Most influential (lowest and highest slope when dropped):
+      dropped n_rows slope
+       <char>  <int> <num>
+1: 2026-01-30      8 0.425
+2: 2026-06-12      7 0.440
+3: 2026-03-13      8 0.451
+4: 2026-03-27      8 0.495
+5: 2026-03-06      8 0.515
+6: 2026-07-02      8 0.691

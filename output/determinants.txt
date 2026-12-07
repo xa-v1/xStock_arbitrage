@@ -1,0 +1,83 @@
+determinants.R run 2026-12-06 17:03:56 
+Token-days: 1225 | tokens: 14 | days: 251 
+
+== Descriptives (token-day) ==
+   abs_gap n_trades     rv half_spread open_share dollar_vol med_trade_usd
+     <num>    <num>  <num>       <num>      <num>      <num>         <num>
+1:  0.0181     58.4 0.6845     -0.0285     0.0398   17034.39       29.7796
+2:  0.0491    120.0 1.9202      0.0125     0.1354   86846.32      104.1754
+3:  0.1372    405.0 4.1613      0.1478     0.3775  389715.40      993.7299
+    amihud
+     <num>
+1:  1.6319
+2: 13.3089
+3: 79.2392
+Token-days with zero return (dropped in spec 7): 0 
+
+Token-days kept per token:
+    symbol     N
+    <char> <int>
+ 1:   NVDA   206
+ 2:   TSLA   170
+ 3:    SPY   158
+ 4:  GOOGL   125
+ 5:   AAPL   111
+ 6:   CRCL   111
+ 7:   MSTR   105
+ 8:   HOOD    67
+ 9:   INTC    45
+10:    QQQ    31
+11:   META    30
+12:   COIN    28
+13:   AMZN    25
+14:   MRVL    13
+
+== (1) token FE | N = 1225 | days = 251 | R2 = 0.34 ==
+            Estimate Std. Error t value Pr(>|t|)
+log_trades   -0.0063     0.0030 -2.0743   0.0383
+rv            0.0381     0.0064  5.9370   0.0000
+half_spread   0.1629     0.0441  3.6970   0.0002
+open_share    0.0271     0.0168  1.6158   0.1064
+
+== (2) token FE, no half_spread | N = 1225 | days = 251 | R2 = 0.299 ==
+           Estimate Std. Error t value Pr(>|t|)
+log_trades  -0.0040     0.0030 -1.3701   0.1709
+rv           0.0418     0.0070  5.9534   0.0000
+open_share   0.0005     0.0174  0.0263   0.9790
+
+== (3) MAIN: token + date FE | N = 1225 | days = 251 | R2 = 0.518 ==
+            Estimate Std. Error t value Pr(>|t|)
+log_trades   -0.0038     0.0049 -0.7767   0.4375
+rv            0.0310     0.0079  3.9119   0.0001
+half_spread   0.1333     0.1399  0.9527   0.3410
+open_share    0.0194     0.0214  0.9054   0.3655
+
+== (4) as (3), 2-way cluster | N = 1225 | days = 251 | R2 = 0.518 ==
+            Estimate Std. Error t value Pr(>|t|)
+log_trades   -0.0038     0.0054 -0.7113   0.4771
+rv            0.0310     0.0117  2.6531   0.0081
+half_spread   0.1333     0.1439  0.9268   0.3543
+open_share    0.0194     0.0229  0.8450   0.3983
+
+== (5) as (3), log outcome | N = 1225 | days = 251 | R2 = 0.694 ==
+            Estimate Std. Error t value Pr(>|t|)
+log_trades   -0.0354     0.0426 -0.8317   0.4058
+rv            0.2506     0.0347  7.2305   0.0000
+half_spread   0.1833     0.6284  0.2916   0.7706
+open_share    0.4990     0.1601  3.1167   0.0019
+
+== (6) POST-HOC: log dollar volume | N = 1225 | days = 251 | R2 = 0.52 ==
+            Estimate Std. Error t value Pr(>|t|)
+log_dvol      0.0056     0.0026  2.1170   0.0345
+rv            0.0276     0.0080  3.4671   0.0005
+half_spread   0.1413     0.1386  1.0196   0.3082
+open_share    0.0224     0.0218  1.0296   0.3035
+
+== (7) POST-HOC: + Amihud, trade size | N = 1225 | days = 251 | R2 = 0.525 ==
+              Estimate Std. Error t value Pr(>|t|)
+log_trades     -0.0071     0.0053 -1.3382   0.1811
+rv              0.0305     0.0076  4.0053   0.0001
+half_spread     0.1372     0.1379  0.9950   0.3200
+open_share      0.0190     0.0214  0.8866   0.3755
+log(amihud)    -0.0043     0.0019 -2.3049   0.0214
+log_trade_usd   0.0056     0.0027  2.0705   0.0387
